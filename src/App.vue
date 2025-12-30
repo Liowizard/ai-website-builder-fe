@@ -5,23 +5,16 @@
       :messages="messages"
       v-model:userPrompt="userPrompt"
       @send="handleSend"
-      :disabled="loading"
+      :loading="loading"
     />
 
     <!-- Right Preview Panel -->
     <div class="preview-container">
-      <!-- Warning -->
       <div v-if="warning" class="warning">
         ⚠️ {{ warning }}
       </div>
 
-      <!-- Loader -->
-      <div v-if="loading" class="loader">
-        Generating HTML...
-      </div>
-
-      <!-- HtmlPreview (hide while loading) -->
-      <HtmlPreview v-else :html="html" />
+      <HtmlPreview :html="html" />
     </div>
   </div>
 </template>
@@ -30,25 +23,25 @@
 import { ref } from "vue"
 import ChatPanel from "./components/ChatPanel.vue"
 import HtmlPreview from "./components/HtmlPreview.vue"
-import { generateHtml } from "./services/api"
+import { generateHtml } from "./services/api.js"
 
 const messages = ref([])
 const userPrompt = ref("")
 const html = ref("")
 const warning = ref("")
-const loading = ref(false)   // 🔥 new
+const loading = ref(false)
 
 async function handleSend() {
   if (!userPrompt.value.trim()) return
 
   messages.value.push({ role: "user", content: userPrompt.value })
-  loading.value = true       // 🔥 start loader
+  loading.value = true
 
   try {
     const res = await generateHtml(userPrompt.value, html.value)
 
     html.value = res.html
-    warning.value = res.warning
+    warning.value = res.warning || ""
 
     messages.value.push({
       role: "assistant",
@@ -60,10 +53,9 @@ async function handleSend() {
       content: "❌ Error generating HTML"
     })
   } finally {
-    loading.value = false    // 🔥 stop loader
+    loading.value = false
+    userPrompt.value = "" // clear input after sending
   }
-
-  userPrompt.value = ""
 }
 </script>
 
@@ -74,21 +66,14 @@ async function handleSend() {
   overflow: hidden;
 }
 
-.chat-panel {
-  width: 40%;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid #ddd;
-  overflow: hidden;
-}
-
+/* Right preview panel */
 .preview-container {
   width: 60%;
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 10px;
   overflow: hidden;
-  position: relative; /* for loader overlay if needed */
 }
 
 .warning {
@@ -99,22 +84,5 @@ async function handleSend() {
   border-radius: 4px;
   margin-bottom: 8px;
   font-weight: 500;
-}
-
-iframe {
-  flex: 1;
-  width: 100%;
-  border: 1px solid #ccc;
-}
-
-.loader {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: #333;
-  background: #f5f5f5; /* light overlay */
 }
 </style>

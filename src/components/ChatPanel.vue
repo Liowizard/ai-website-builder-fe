@@ -2,7 +2,7 @@
   <div class="chat">
     <h2>💬 Chat</h2>
 
-    <div class="messages">
+    <div class="messages" ref="messagesContainer">
       <MessageItem
         v-for="(msg, i) in messages"
         :key="i"
@@ -13,25 +13,55 @@
 
     <div class="input">
       <input
+        ref="inputField"
         :value="userPrompt"
+        :disabled="loading"
         @input="$emit('update:userPrompt', $event.target.value)"
-        @keyup.enter="$emit('send')"
+        @keyup.enter="sendPrompt"
         placeholder="Describe or ask for changes..."
       />
-      <button @click="$emit('send')">Send</button>
+      <button @click="sendPrompt" :disabled="loading">
+        {{ loading ? "Sending..." : "Send" }}
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
+import { ref, nextTick, watch } from "vue"
 import MessageItem from "./MessageItem.vue"
 
-defineProps({
+const props = defineProps({
   messages: Array,
-  userPrompt: String
+  userPrompt: String,
+  loading: Boolean
 })
+const emit = defineEmits(["send", "update:userPrompt"])
 
-defineEmits(["send", "update:userPrompt"])
+const inputField = ref(null)
+const messagesContainer = ref(null)
+
+function sendPrompt() {
+  if (!props.userPrompt.trim()) return
+  emit("send")
+
+  nextTick(() => {
+    inputField.value?.focus()
+    messagesContainer.value.scrollTop =
+      messagesContainer.value.scrollHeight
+  })  
+}
+
+// Auto-scroll when new message arrives
+watch(
+  () => props.messages.length,
+  () => {
+    nextTick(() => {
+      messagesContainer.value.scrollTop =
+        messagesContainer.value.scrollHeight
+    })
+  }
+)
 </script>
 
 <style scoped>
@@ -45,6 +75,7 @@ defineEmits(["send", "update:userPrompt"])
 .messages {
   flex: 1;
   overflow-y: auto;
+  margin-bottom: 10px;
 }
 .input {
   display: flex;

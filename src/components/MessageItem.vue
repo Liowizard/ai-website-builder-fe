@@ -1,6 +1,8 @@
 <template>
-  <div :class="['msg', role]">
-    {{ content }}
+  <div :class="['message', role]">
+    <strong v-if="role === 'assistant'">🤖 </strong>
+    <strong v-else>🧑 </strong>
+    <span>{{ content }}</span>
   </div>
 </template>
 
@@ -12,17 +14,14 @@ defineProps({
 </script>
 
 <style scoped>
-.msg {
-  margin: 6px 0;
-  padding: 8px;
-  border-radius: 6px;
-  max-width: 80%;
+.message {
+  margin-bottom: 8px;
+  word-break: break-word;
 }
-.user {
-  background: #e3f2fd;
-  align-self: flex-end;
+.message.user {
+  text-align: right;
 }
-.assistant {
-  background: #f1f1f1;
+.message.assistant {
+  text-align: left;
 }
 </style>

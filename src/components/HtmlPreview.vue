@@ -1,7 +1,6 @@
 <template>
   <div class="preview">
     <h2>🌐 Live Preview</h2>
-
     <iframe
       v-if="html"
       :key="html"
@@ -27,9 +26,9 @@ defineProps({
 .preview {
   display: flex;
   flex-direction: column;
-  height: 100%;          /* 🔥 fill parent container */
+  flex: 1;
   width: 100%;
-  overflow: hidden;      /* no outer scroll */
+  overflow: hidden;
 }
 
 h2 {
@@ -37,13 +36,13 @@ h2 {
 }
 
 iframe {
-  flex: 1;               /* 🔥 fills remaining space */
+  flex: 1;
   width: 100%;
   border: 1px solid #ccc;
 }
 
 .placeholder {
-  flex: 1;               /* fills remaining space if no html */
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;

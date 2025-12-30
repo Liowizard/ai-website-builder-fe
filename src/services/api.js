@@ -1,16 +1,20 @@
-import axios from "axios";
+export async function generateHtml(prompt, previousHtml = "") {
+  try {
+    const res = await fetch("http://localhost:8000/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, previous_html: previousHtml }),
+    });
 
-export const api = axios.create({
-  baseURL: "http://localhost:8000", // FastAPI URL
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+    if (!res.ok) throw new Error("API error");
 
-export async function generateHtml(prompt, previousHtml) {
-  const res = await api.post("/generate", {
-    prompt,
-    previous_html: previousHtml,
-  });
-  return res.data;
+    return await res.json();
+  } catch (err) {
+    console.error(err);
+    return {
+      assistant_message: "",
+      html: previousHtml,
+      warning: "❌ Failed to generate HTML",
+    };
+  }
 }
